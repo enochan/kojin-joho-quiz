@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#24478f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="保護士合格" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>個人情報保護士 1週間合格アプリ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- サイドバー（デスクトップ常設 / モバイル引き出し） -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">保</div>
+        <div>
+          <h1 class="brand-title">個人情報保護士</h1>
+          <p class="brand-sub">1週間合格ブースト版</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="メインナビゲーション">
+        <button class="nav-item is-active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span>ホーム</span>
+        </button>
+        <button class="nav-item" data-view="plan">
+          <span class="nav-icon" aria-hidden="true">🗓️</span>
+          <span>7日間合格プラン</span>
+        </button>
+        <button class="nav-item" data-view="truefalse">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span>10秒 ○×速習</span>
+          <span class="nav-pill nav-pill-accent" id="nav-tf-badge" hidden>50</span>
+        </button>
+        <button class="nav-item" data-view="practice-setup">
+          <span class="nav-icon" aria-hidden="true">✏️</span>
+          <span>四肢択一・弱点復習</span>
+          <span class="nav-pill" id="nav-due-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="exam-setup">
+          <span class="nav-icon" aria-hidden="true">⏱️</span>
+          <span>本番形式 模試</span>
+        </button>
+        <button class="nav-item" data-view="reference">
+          <span class="nav-icon" aria-hidden="true">🟥</span>
+          <span>赤シート 頻出まとめ</span>
+        </button>
+        <button class="nav-item" data-view="photo-add">
+          <span class="nav-icon" aria-hidden="true">📷</span>
+          <span>写真から問題追加</span>
+        </button>
+        <button class="nav-item" data-view="bank">
+          <span class="nav-icon" aria-hidden="true">🗂️</span>
+          <span>問題一覧・管理</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="exam-rule-box">
+          <p class="exam-rule-title">短期集中モード ON</p>
+          <p class="exam-rule-text">課題Ⅰ・Ⅱともに<strong>各70%以上</strong>で合格。弱点は数時間〜翌日に自動再出題します。</p>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-theme-toggle" title="表示テーマ切替">🌙 ダークモード</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- モバイルヘッダー -->
+    <header class="mobile-header">
+      <button class="icon-btn" id="btn-menu-toggle" aria-label="メニューを開く">☰</button>
+      <div class="mobile-header-center">
+        <span class="mobile-title">個人情報保護士 対策</span>
+        <span class="mobile-countdown-pill" id="mobile-countdown-pill">残り7日</span>
+      </div>
+      <button class="icon-btn" id="btn-theme-toggle-mobile" aria-label="テーマ切替">🌙</button>
+    </header>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content" id="main-content">
+      <!-- 1. ダッシュボード（ホーム） -->
+      <section class="view is-active" id="view-dashboard">
+        <!-- 試験日カウントダウン＋今日の最優先ミッション -->
+        <div class="sprint-banner" id="sprint-banner"></div>
+
+        <!-- クイックスタート（スマホ親指向け大ボタン） -->
+        <div class="quick-grid">
+          <button class="quick-action-card is-primary" id="btn-quick-review">
+            <span class="quick-icon">🔄</span>
+            <div>
+              <strong>今日の弱点・復習</strong>
+              <span id="quick-review-sub">間違えた問題を優先</span>
+            </div>
+          </button>
+          <button class="quick-action-card is-accent" id="btn-quick-tf">
+            <span class="quick-icon">⚡</span>
+            <div>
+              <strong>10秒 ○×速習</strong>
+              <span id="quick-tf-sub">スキマ時間に10問</span>
+            </div>
+          </button>
+          <button class="quick-action-card" id="btn-quick-random">
+            <span class="quick-icon">🎲</span>
+            <div>
+              <strong>四肢択一 10問</strong>
+              <span>課題Ⅰ・Ⅱミックス</span>
+            </div>
+          </button>
+          <button class="quick-action-card" id="btn-quick-exam">
+            <span class="quick-icon">⏱️</span>
+            <div>
+              <strong>ミニ模試 20問</strong>
+              <span>各70%の合否判定</span>
+            </div>
+          </button>
+        </div>
+        <button class="photo-cta-banner" id="btn-quick-photo">
+          <span class="photo-cta-icon">📷</span>
+          <div class="photo-cta-text">
+            <strong>過去問の写真を撮影して問題追加</strong>
+            <span>写真そのまま即登録 ／ AI自動テキスト化 ／ 無料OCR対応</span>
+          </div>
+          <span class="photo-cta-arrow">→</span>
+        </button>
+
+        <!-- 合格ラインメーター（課題Ⅰ・Ⅱ） -->
+        <div class="card-grid-2">
+          <div class="card" id="card-part1-status"></div>
+          <div class="card" id="card-part2-status"></div>
+        </div>
+
+        <!-- KPIカード -->
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+
+        <!-- 分野別マスター状況 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>分野別 正答率（タップで即演習）</h3>
+              <p class="muted">70%未満の赤い分野から優先して潰すのが最短ルートです。</p>
+            </div>
+            <span class="legend">
+              <span class="legend-dot dot-pass"></span>70%↑
+              <span class="legend-dot dot-warn"></span>50〜69%
+              <span class="legend-dot dot-low"></span>50%未満
+            </span>
+          </div>
+          <div class="category-bars" id="dashboard-categories"></div>
+        </div>
+
+        <!-- 最近の履歴 -->
+        <div class="card">
+          <div class="card-header">
+            <h3>最近の演習・模試履歴</h3>
+            <button class="btn btn-ghost btn-sm" id="btn-export-progress">💾 バックアップ</button>
+          </div>
+          <div id="dashboard-history"></div>
+        </div>
+      </section>
+
+      <!-- 2. 7日間合格プラン -->
+      <section class="view" id="view-plan">
+        <div class="page-header">
+          <div>
+            <h2>残り1週間 合格ロードマップ</h2>
+            <p class="page-subtitle">1日30〜40分のペースで、課題Ⅰ・課題Ⅱの両方を確実に70%以上へ引き上げます。</p>
+          </div>
+          <div class="exam-date-picker-box">
+            <label for="input-exam-date" class="form-label-sm">試験日を設定</label>
+            <input type="date" id="input-exam-date" class="form-input form-input-sm" />
+          </div>
+        </div>
+
+        <div class="card sprint-strategy-card">
+          <h3>短期合格の3つの鉄則</h3>
+          <ul class="ref-list">
+            <li><strong>両課題70%が絶対条件</strong>：片方だけ90%でももう片方が68%なら不合格。毎日、苦手側の課題を先に解きます。</li>
+            <li><strong>スキマ時間は「10秒○×」と「赤シート」</strong>：通勤・移動・寝る前の5分で数字とひっかけ肢を反射レベルにします。</li>
+            <li><strong>間違えた問題はその日のうちに0問へ</strong>：結果画面の「間違えた問題だけ解き直す」を全問正解するまで回します。</li>
+          </ul>
+        </div>
+
+        <div class="plan-timeline" id="plan-timeline"></div>
+      </section>
+
+      <!-- 3. 10秒 ○×速習モード -->
+      <section class="view" id="view-truefalse">
+        <div class="page-header">
+          <div>
+            <h2>10秒 ○×ひっかけ速習</h2>
+            <p class="page-subtitle">本試験の四肢択一でよく狙われる正誤ポイントを、スマホ片手で高速回転します。</p>
+          </div>
+        </div>
+
+        <!-- ○×スタート画面 -->
+        <div id="tf-setup-panel">
+          <div class="card">
+            <div class="tf-stats-row" id="tf-stats-row"></div>
+            <div class="form-group" style="margin-top:14px;">
+              <label class="form-label">出題範囲を選ぶ</label>
+              <div class="chip-group" id="tf-scope-chips">
+                <button class="chip is-selected" data-tf-scope="smart">おすすめ10問（苦手・未解答優先）</button>
+                <button class="chip" data-tf-scope="wrong">間違えた問題のみ</button>
+                <button class="chip" data-tf-scope="part1">課題Ⅰ ひっかけ25問</button>
+                <button class="chip" data-tf-scope="part2">課題Ⅱ ひっかけ25問</button>
+                <button class="chip" data-tf-scope="all">全50問ノンストップ</button>
+              </div>
+            </div>
+            <button class="btn btn-accent btn-lg btn-block" id="btn-start-tf">⚡ ○×速習をスタート</button>
+          </div>
+        </div>
+
+        <!-- ○×実行画面 -->
+        <div id="tf-runner-panel" hidden>
+          <div class="quiz-topbar">
+            <div class="quiz-progress-meta">
+              <button class="btn btn-ghost btn-sm" id="btn-exit-tf">← 戻る</button>
+              <span class="quiz-counter" id="tf-counter">1 / 10</span>
+            </div>
+            <span class="tag tag-accent" id="tf-streak-pill">連続正解: 0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="tf-progress-fill"></div>
+          </div>
+
+          <article class="card tf-card">
+            <div class="question-meta" id="tf-meta"></div>
+            <p class="tf-statement" id="tf-statement"></p>
+
+            <div class="tf-feedback" id="tf-feedback" hidden>
+              <div class="explanation-banner" id="tf-feedback-banner"></div>
+              <p class="tf-feedback-text" id="tf-feedback-text"></p>
+            </div>
+          </article>
+
+          <div class="tf-sticky-controls" id="tf-controls-answer">
+            <button class="tf-big-btn is-true" id="btn-tf-true">
+              <span class="tf-big-symbol">⭕</span>
+              <span>正しい</span>
+            </button>
+            <button class="tf-big-btn is-false" id="btn-tf-false">
+              <span class="tf-big-symbol">❌</span>
+              <span>誤り</span>
+            </button>
+          </div>
+          <div class="tf-sticky-controls" id="tf-controls-next" hidden>
+            <button class="btn btn-primary btn-lg btn-block" id="btn-tf-next">次の問題へ →</button>
+          </div>
+        </div>
+
+        <!-- ○×結果画面 -->
+        <div id="tf-result-panel" hidden>
+          <div class="card result-hero" id="tf-result-hero"></div>
+          <div class="tf-result-actions">
+            <button class="btn btn-primary btn-lg btn-block" id="btn-tf-retry-wrong" hidden>間違えた問題だけ即リベンジ</button>
+            <button class="btn btn-secondary btn-block" id="btn-tf-back-setup">○×メニューへ戻る</button>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <h3>振り返り</h3>
+            <div id="tf-result-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 分野別演習・復習セットアップ -->
+      <section class="view" id="view-practice-setup">
+        <div class="page-header">
+          <div>
+            <h2>四肢択一 演習・弱点復習</h2>
+            <p class="page-subtitle">本試験と同じ四肢択一形式で、1問ごとに全選択肢の解説とひっかけポイントを確認します。</p>
+          </div>
+        </div>
+
+        <div class="card setup-card">
+          <div class="form-group">
+            <label class="form-label">出題対象</label>
+            <div class="chip-group" id="practice-filter-chips">
+              <button class="chip is-selected" data-filter="all">すべて</button>
+              <button class="chip" data-filter="due">要復習キュー</button>
+              <button class="chip" data-filter="wrong">不正解のみ</button>
+              <button class="chip" data-filter="unseen">未解答</button>
+              <button class="chip" data-filter="bookmarked">保存済み</button>
+              <button class="chip" data-filter="high-freq">最頻出 ★★★</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">課題・分野</label>
+            <div class="select-row">
+              <select id="practice-part-select" class="form-select">
+                <option value="all">課題Ⅰ・課題Ⅱ すべて</option>
+                <option value="part1">課題Ⅰ：個人情報保護法とマイナンバー法</option>
+                <option value="part2">課題Ⅱ：個人情報保護の対策と情報セキュリティ</option>
+              </select>
+              <select id="practice-category-select" class="form-select">
+                <option value="all">すべての分野</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">出題数</label>
+              <div class="chip-group" id="practice-count-chips">
+                <button class="chip" data-count="5">5問</button>
+                <button class="chip is-selected" data-count="10">10問</button>
+                <button class="chip" data-count="20">20問</button>
+                <button class="chip" data-count="999">該当すべて</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">オプション</label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-shuffle-questions" checked />
+                <span>問題の順番をシャッフル</span>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="opt-shuffle-choices" checked />
+                <span>選択肢の順番をシャッフル</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setup-summary">
+            <span id="practice-match-count">対象問題：0問</span>
+            <button class="btn btn-primary btn-lg" id="btn-start-practice">演習をスタート</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 本番形式 模試セットアップ -->
+      <section class="view" id="view-exam-setup">
+        <div class="page-header">
+          <div>
+            <h2>本番形式 模試</h2>
+            <p class="page-subtitle">解答中は解説を隠し、制限時間付きで「課題Ⅰ・課題Ⅱそれぞれ70%以上」の合否判定を行います。</p>
+          </div>
+        </div>
+
+        <div class="exam-presets">
+          <div class="card exam-preset-card">
+            <span class="tag tag-part1">Day 5 おすすめ</span>
+            <h3>ミニ模試（20問 / 30分）</h3>
+            <p class="muted">課題Ⅰ 10問 ＋ 課題Ⅱ 10問。移動中や昼休みでも実力と弱点課題をすぐ測定できます。</p>
+            <button class="btn btn-primary btn-block" data-exam-preset="20">ミニ模試を開始</button>
+          </div>
+          <div class="card exam-preset-card">
+            <span class="tag tag-part2">Day 6 おすすめ</span>
+            <h3>ハーフ模試（40問 / 60分）</h3>
+            <p class="muted">課題Ⅰ 20問 ＋ 課題Ⅱ 20問。本試験と同じ1問1.5分ペースで集中力と時間配分を鍛えます。</p>
+            <button class="btn btn-primary btn-block" data-exam-preset="40">ハーフ模試を開始</button>
+          </div>
+          <div class="card exam-preset-card">
+            <span class="tag tag-accent">総仕上げ</span>
+            <h3>フル模試（全60問 / 90分）</h3>
+            <p class="muted">課題Ⅰ 30問 ＋ 課題Ⅱ 30問をまとめて実力測定。本番前の最終チェックに最適です。</p>
+            <button class="btn btn-primary btn-block" data-exam-preset="60">フル模試を開始</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. クイズ・模試 実行画面 -->
+      <section class="view" id="view-quiz">
+        <div class="quiz-topbar">
+          <div class="quiz-progress-meta">
+            <button class="btn btn-ghost btn-sm" id="btn-exit-quiz">← 中断</button>
+            <span class="quiz-mode-badge" id="quiz-mode-badge">演習</span>
+            <span class="quiz-counter" id="quiz-counter">1 / 10</span>
+          </div>
+          <div class="quiz-topbar-right">
+            <span class="quiz-timer" id="quiz-timer" hidden>30:00</span>
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-flag" title="あとで見直す (F)">🏳️ 見直し</button>
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-bookmark" title="要復習ブックマーク (B)">☆ 保存</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <!-- 模試用ナビゲーター -->
+        <div class="exam-nav-strip" id="exam-nav-strip" hidden></div>
+
+        <article class="card question-card">
+          <div class="question-meta" id="question-meta"></div>
+          <h3 class="question-stem" id="question-stem"></h3>
+          <div class="question-image-wrap" id="question-image-wrap" hidden>
+            <img id="question-image-el" alt="問題の写真" />
+            <span class="image-zoom-hint">タップで拡大</span>
+          </div>
+
+          <div class="choices-list" id="choices-list" role="radiogroup" aria-label="選択肢"></div>
+
+          <!-- 演習モード：即時解説エリア -->
+          <div class="explanation-box" id="explanation-box" hidden>
+            <div class="explanation-banner" id="explanation-banner"></div>
+            <div class="question-image-wrap" id="explanation-image-wrap" hidden>
+              <img id="explanation-image-el" alt="解説の写真" />
+              <span class="image-zoom-hint">解説写真（タップで拡大）</span>
+            </div>
+            <div class="explanation-body" id="explanation-body"></div>
+            <div class="choice-breakdown" id="choice-breakdown"></div>
+            <div class="tip-box" id="explanation-tip"></div>
+            <div class="confidence-row">
+              <span class="muted">次の復習タイミング：</span>
+              <div class="confidence-btns">
+                <button class="btn btn-sm btn-outline" data-rating="again">すぐ復習</button>
+                <button class="btn btn-sm btn-outline" data-rating="hard">数時間後</button>
+                <button class="btn btn-sm btn-outline" data-rating="good">定着（間隔延長）</button>
+              </div>
+            </div>
+            <div class="note-area">
+              <label for="question-user-note" class="form-label-sm">自分用メモ（自動保存）</label>
+              <textarea id="question-user-note" rows="2" placeholder="覚え方やひっかけ注意メモ…"></textarea>
+            </div>
+          </div>
+        </article>
+
+        <div class="quiz-bottombar">
+          <div class="shortcut-hint">ショートカット: <kbd>1</kbd>〜<kbd>4</kbd> 解答 / <kbd>Enter</kbd> 次へ / <kbd>B</kbd> 保存</div>
+          <div class="quiz-nav-actions">
+            <button class="btn btn-secondary" id="btn-prev-question" hidden>← 前へ</button>
+            <button class="btn btn-primary" id="btn-next-question" disabled>次の問題へ →</button>
+            <button class="btn btn-accent" id="btn-finish-exam" hidden>採点する</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 結果画面 -->
+      <section class="view" id="view-result">
+        <div class="page-header">
+          <div>
+            <h2 id="result-title">演習結果</h2>
+            <p class="page-subtitle" id="result-subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-retry-wrong" hidden>間違えた問題だけ即解き直し</button>
+            <button class="btn btn-secondary" id="btn-back-dashboard">ホームへ</button>
+          </div>
+        </div>
+
+        <div class="card result-hero" id="result-hero"></div>
+        <div class="card-grid-2" id="result-part-breakdown"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>解答の振り返り</h3>
+            <div class="chip-group" id="result-filter-chips">
+              <button class="chip is-selected" data-rfilter="all">すべて</button>
+              <button class="chip" data-rfilter="wrong">不正解のみ</button>
+              <button class="chip" data-rfilter="flagged">見直し付き</button>
+            </div>
+          </div>
+          <div class="result-review-list" id="result-review-list"></div>
+        </div>
+      </section>
+
+      <!-- 8. 赤シート 頻出数値・比較まとめ -->
+      <section class="view" id="view-reference">
+        <div class="page-header">
+          <div>
+            <h2>赤シート 頻出数値・比較まとめ</h2>
+            <p class="page-subtitle">「赤シートON」にすると重要数字やキーワードが隠れ、タップでめくって暗記テストができます。</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-danger-outline" id="btn-toggle-redsheet">🟥 赤シートモード OFF</button>
+          </div>
+        </div>
+        <div class="reference-grid" id="reference-content"></div>
+      </section>
+
+      <!-- 8.5. 写真から過去問を追加 -->
+      <section class="view" id="view-photo-add">
+        <div class="page-header">
+          <div>
+            <h2>📷 写真から過去問を追加</h2>
+            <p class="page-subtitle">手元の問題集をスマホで撮ってそのまま復習キューへ追加できます。用途に合わせて3つの方法を選べます。</p>
+          </div>
+        </div>
+
+        <div class="photo-mode-tabs" id="photo-mode-tabs" role="tablist">
+          <button class="photo-mode-tab is-active" data-pmode="instant" role="tab">
+            <strong>📸 写真そのまま即登録</strong>
+            <span>最短10秒・設定不要</span>
+          </button>
+          <button class="photo-mode-tab" data-pmode="ai" role="tab">
+            <strong>✨ AI自動読取</strong>
+            <span>複数問一括・解説生成</span>
+          </button>
+          <button class="photo-mode-tab" data-pmode="ocr" role="tab">
+            <strong>🔤 無料OCR・貼付分割</strong>
+            <span>APIキー不要で文字化</span>
+          </button>
+        </div>
+
+        <!-- モード1：写真そのまま即登録 -->
+        <div class="card" id="photo-panel-instant">
+          <p class="muted" style="margin-bottom:14px;">文字起こしの手間ゼロ。問題の写真を撮って正解（ア〜エ）を選ぶだけで、写真付きクイズとしてすぐ演習・復習できます。</p>
+          <form id="form-photo-instant">
+            <div class="photo-upload-grid">
+              <div class="photo-drop-box" id="instant-q-box">
+                <label class="photo-pick-label">
+                  <span class="photo-pick-icon">📸</span>
+                  <strong>問題の写真（必須）</strong>
+                  <span class="muted">カメラで撮影 または 写真を選択</span>
+                  <input type="file" id="input-instant-q-photo" accept="image/*" hidden />
+                </label>
+                <div class="photo-preview-box" id="preview-instant-q" hidden>
+                  <img id="img-instant-q" alt="問題プレビュー" />
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-instant-q">撮り直す</button>
+                </div>
+              </div>
+
+              <div class="photo-drop-box" id="instant-e-box">
+                <label class="photo-pick-label">
+                  <span class="photo-pick-icon">📝</span>
+                  <strong>解説の写真（任意）</strong>
+                  <span class="muted">解答後に表示されます</span>
+                  <input type="file" id="input-instant-e-photo" accept="image/*" hidden />
+                </label>
+                <div class="photo-preview-box" id="preview-instant-e" hidden>
+                  <img id="img-instant-e" alt="解説プレビュー" />
+                  <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-instant-e">削除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top:16px;">
+              <div class="form-group">
+                <label class="form-label">課題区分</label>
+                <select id="instant-part" class="form-select">
+                  <option value="part1">課題Ⅰ（個人情報保護法・マイナンバー法）</option>
+                  <option value="part2">課題Ⅱ（対策と情報セキュリティ）</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">分野</label>
+                <select id="instant-category" class="form-select"></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">正解の選択肢</label>
+              <div class="answer-pill-group" id="instant-answer-group">
+                <label class="answer-pill"><input type="radio" name="instantAns" value="0" checked /><span>ア（1 / ①）</span></label>
+                <label class="answer-pill"><input type="radio" name="instantAns" value="1" /><span>イ（2 / ②）</span></label>
+                <label class="answer-pill"><input type="radio" name="instantAns" value="2" /><span>ウ（3 / ③）</span></label>
+                <label class="answer-pill"><input type="radio" name="instantAns" value="3" /><span>エ（4 / ④）</span></label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">タイトル・検索用キーワード（任意）</label>
+              <input type="text" id="instant-title" class="form-input" placeholder="例：第68回 問12 漏えい報告の確報期限" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">解説メモ・ひっかけポイント（任意）</label>
+              <textarea id="instant-note" class="form-textarea" rows="2" placeholder="例：不正の目的は60日以内。通常30日と混同注意"></textarea>
+            </div>
+
+            <label class="checkbox-label" style="margin-bottom:14px;">
+              <input type="checkbox" id="instant-add-to-due" checked />
+              <span>登録と同時に「今日の復習キュー」に入れる（すぐ復習対象にする）</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-save-instant">📸 この写真問題を登録する</button>
+          </form>
+        </div>
+
+        <!-- モード2：AI自動読取（Gemini API） -->
+        <div class="card" id="photo-panel-ai" hidden>
+          <p class="muted" style="margin-bottom:12px;">問題集の写真を1〜複数枚（問題ページ＋解説ページなど）送ると、Gemini AIが問題文・4選択肢・正解・解説・分野を自動で文字起こし＆構造化します。</p>
+
+          <div class="api-key-box">
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label-sm">Gemini APIキー（この端末のブラウザのみに保存）</label>
+                <input type="password" id="input-gemini-key" class="form-input form-input-sm" placeholder="AIza..." autocomplete="off" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label-sm">モデル</label>
+                <select id="select-gemini-model" class="form-select form-input-sm">
+                  <option value="gemini-2.5-flash">gemini-2.5-flash（おすすめ・高速高精度）</option>
+                  <option value="gemini-2.5-pro">gemini-2.5-pro（難読・長文向け）</option>
+                  <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                </select>
+              </div>
+            </div>
+            <div class="api-key-actions">
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="muted">Google AI StudioでAPIキー取得 ↗</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-save-gemini-key">キーを保存</button>
+            </div>
+          </div>
+
+          <div class="photo-drop-box" style="margin-top:14px;">
+            <label class="photo-pick-label">
+              <span class="photo-pick-icon">✨</span>
+              <strong>過去問の写真を選ぶ（複数枚OK）</strong>
+              <span class="muted">問題ページと解答・解説ページを同時に選ぶと正解・解説も自動で紐づきます</span>
+              <input type="file" id="input-ai-photos" accept="image/*" multiple hidden />
+            </label>
+            <div class="ai-thumb-strip" id="ai-thumb-strip" hidden></div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-run-ai-extract" style="margin-top:14px;" disabled>✨ AIで問題を自動読み取り</button>
+          <p class="muted" id="ai-extract-status" style="margin-top:8px;text-align:center;" hidden></p>
+          <p class="error-text" id="ai-extract-error" hidden></p>
+
+          <!-- AI抽出結果の確認・編集リスト -->
+          <div id="ai-results-wrap" hidden style="margin-top:18px;">
+            <div class="card-header">
+              <h3 id="ai-results-title">抽出された問題（確認して登録）</h3>
+              <button type="button" class="btn btn-primary" id="btn-save-ai-questions">選択した問題をすべて登録</button>
+            </div>
+            <div id="ai-results-list"></div>
+          </div>
+        </div>
+
+        <!-- モード3：無料OCR・テキスト認識貼り付け自動分割 -->
+        <div class="card" id="photo-panel-ocr" hidden>
+          <p class="muted" style="margin-bottom:12px;">APIキー不要。写真からブラウザ内OCR（日本語）で文字起こしするか、スマホの「テキスト認識表示／Googleレンズ」でコピーした文章を貼り付けると、問題文と4択に自動分割します。</p>
+
+          <div class="photo-drop-box">
+            <label class="photo-pick-label">
+              <span class="photo-pick-icon">🔤</span>
+              <strong>写真を選んで無料OCRを実行（任意）</strong>
+              <span class="muted">初回のみ日本語辞書データを読み込みます</span>
+              <input type="file" id="input-ocr-photo" accept="image/*" hidden />
+            </label>
+            <div class="photo-preview-box" id="preview-ocr-photo" hidden>
+              <img id="img-ocr-photo" alt="OCR対象写真" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btn-run-ocr" disabled>🔤 この写真から文字起こし</button>
+            <span class="muted" id="ocr-progress-text" style="align-self:center;"></span>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label class="form-label">読み取ったテキスト（またはスマホのテキスト認識でコピーして貼付）</label>
+            <textarea id="ocr-raw-text" class="form-textarea" rows="6" placeholder="ここに問題文とア〜エ（または①〜④／1〜4）の選択肢テキストを貼り付けるか、上のボタンでOCR読み取りしてください。"></textarea>
+            <button type="button" class="btn btn-accent btn-sm" id="btn-parse-ocr-text" style="margin-top:8px;">⚡ 問題文と4択へ自動分割する</button>
+          </div>
+
+          <form id="form-ocr-save" style="border-top:1px solid var(--border);padding-top:14px;">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">課題区分</label>
+                <select id="ocr-part" class="form-select">
+                  <option value="part1">課題Ⅰ（個人情報保護法・マイナンバー法）</option>
+                  <option value="part2">課題Ⅱ（対策と情報セキュリティ）</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">分野</label>
+                <select id="ocr-category" class="form-select"></select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">問題文</label>
+              <textarea id="ocr-stem" class="form-textarea" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">選択肢（4つ）と正解</label>
+              <div class="choice-inputs">
+                <div class="choice-input-row"><input type="radio" name="ocrAns" value="0" checked /><span>ア</span><input type="text" id="ocr-c0" class="form-input" required /></div>
+                <div class="choice-input-row"><input type="radio" name="ocrAns" value="1" /><span>イ</span><input type="text" id="ocr-c1" class="form-input" required /></div>
+                <div class="choice-input-row"><input type="radio" name="ocrAns" value="2" /><span>ウ</span><input type="text" id="ocr-c2" class="form-input" required /></div>
+                <div class="choice-input-row"><input type="radio" name="ocrAns" value="3" /><span>エ</span><input type="text" id="ocr-c3" class="form-input" required /></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">解説（任意）</label>
+              <textarea id="ocr-explanation" class="form-textarea" rows="2"></textarea>
+            </div>
+            <label class="checkbox-label" style="margin-bottom:14px;">
+              <input type="checkbox" id="ocr-attach-photo" checked />
+              <span>元の写真も問題に添付しておく（図表や確認用）</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">この問題を登録する</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 9. 問題一覧・過去問追加管理 -->
+      <section class="view" id="view-bank">
+        <div class="page-header">
+          <div>
+            <h2>問題バンク・過去問追加</h2>
+            <p class="page-subtitle">収録60問の検索や、手元の公式過去問題集・写真からの追加・バックアップができます。</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-open-photo-add-from-bank">📷 写真から追加</button>
+            <button class="btn btn-secondary" id="btn-open-add-modal">＋ 手入力で追加</button>
+            <button class="btn btn-secondary" id="btn-open-import-modal">📥 JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="bank-toolbar">
+            <input type="search" id="bank-search" class="form-input" placeholder="キーワード検索（例：要配慮、30日、100人、SSD…）" />
+            <select id="bank-filter-part" class="form-select">
+              <option value="all">すべての課題</option>
+              <option value="part1">課題Ⅰ</option>
+              <option value="part2">課題Ⅱ</option>
+              <option value="custom">マイ問題のみ</option>
+            </select>
+            <select id="bank-filter-status" class="form-select">
+              <option value="all">すべての状態</option>
+              <option value="wrong">不正解あり</option>
+              <option value="bookmarked">保存済み</option>
+              <option value="unseen">未解答</option>
+            </select>
+          </div>
+          <div class="bank-list" id="bank-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>データ管理（バックアップ・復元・リセット）</h3>
+          </div>
+          <div class="data-actions-row">
+            <button class="btn btn-secondary" id="btn-export-all">📤 学習履歴を書き出す (JSON)</button>
+            <label class="btn btn-secondary file-btn">
+              📥 バックアップから復元
+              <input type="file" id="input-restore-backup" accept=".json" hidden />
+            </label>
+            <button class="btn btn-danger-outline" id="btn-reset-progress">学習履歴のみリセット</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- スマホ下部固定ボトムタブバー（親指操作用） -->
+    <nav class="bottom-nav" id="bottom-nav" aria-label="スマホボトムナビゲーション">
+      <button class="bottom-nav-item is-active" data-view="dashboard">
+        <span class="bottom-nav-icon">🏠</span>
+        <span>ホーム</span>
+      </button>
+      <button class="bottom-nav-item" data-view="plan">
+        <span class="bottom-nav-icon">🗓️</span>
+        <span>7日計画</span>
+      </button>
+      <button class="bottom-nav-item" data-view="truefalse">
+        <span class="bottom-nav-icon">⚡</span>
+        <span>○×速習</span>
+      </button>
+      <button class="bottom-nav-item" data-view="practice-setup">
+        <span class="bottom-nav-icon">✏️</span>
+        <span>演習</span>
+        <span class="bottom-dot" id="bottom-due-dot" hidden></span>
+      </button>
+      <button class="bottom-nav-item" data-view="reference">
+        <span class="bottom-nav-icon">🟥</span>
+        <span>赤シート</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- モーダル：問題追加 -->
+  <div class="modal-backdrop" id="modal-add-question" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+      <div class="modal-header">
+        <h3 id="modal-add-title">オリジナル／過去問メモを追加</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-add-question">✕</button>
+      </div>
+      <form id="form-add-question" class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">課題区分</label>
+            <select name="part" id="add-part" class="form-select" required>
+              <option value="part1">課題Ⅰ（個人情報保護法・マイナンバー法）</option>
+              <option value="part2">課題Ⅱ（対策と情報セキュリティ）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">分野</label>
+            <select name="category" id="add-category" class="form-select" required></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">問題文</label>
+          <textarea name="stem" class="form-textarea" rows="3" required placeholder="問題文を入力"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">選択肢（4つ）と正解</label>
+          <div class="choice-inputs">
+            <div class="choice-input-row"><input type="radio" name="answerIndex" value="0" checked /><span>ア</span><input type="text" name="c0" class="form-input" required placeholder="選択肢1" /></div>
+            <div class="choice-input-row"><input type="radio" name="answerIndex" value="1" /><span>イ</span><input type="text" name="c1" class="form-input" required placeholder="選択肢2" /></div>
+            <div class="choice-input-row"><input type="radio" name="answerIndex" value="2" /><span>ウ</span><input type="text" name="c2" class="form-input" required placeholder="選択肢3" /></div>
+            <div class="choice-input-row"><input type="radio" name="answerIndex" value="3" /><span>エ</span><input type="text" name="c3" class="form-input" required placeholder="選択肢4" /></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">解説</label>
+          <textarea name="explanation" class="form-textarea" rows="3" required placeholder="正解の理由や根拠条文などを記入"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ひっかけポイント・出典メモ（任意）</label>
+          <input type="text" name="tip" class="form-input" placeholder="例：第65回過去問 / 原則と例外の区別" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-add-question">キャンセル</button>
+          <button type="submit" class="btn btn-primary">この問題を追加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル：JSON一括インポート -->
+  <div class="modal-backdrop" id="modal-import-json" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+      <div class="modal-header">
+        <h3 id="modal-import-title">問題データをJSONで一括インポート</h3>
+        <button class="icon-btn modal-close" data-close-modal="modal-import-json">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">以下のJSON配列形式で手持ちの過去問メモをまとめて追加できます。</p>
+        <pre class="code-sample">[
+  {
+    "part": "part1",
+    "category": "法体系・用語の定義",
+    "frequency": 3,
+    "stem": "問題文をここに記述",
+    "choices": ["選択肢1", "選択肢2", "選択肢3", "選択肢4"],
+    "answerIndex": 0,
+    "explanation": "解説をここに記述",
+    "tip": "ひっかけポイント（任意）",
+    "lawRef": "個人情報保護法第2条（任意）"
+  }
+]</pre>
+        <div class="form-group">
+          <label class="form-label">JSONを貼り付け</label>
+          <textarea id="import-json-text" class="form-textarea" rows="6" placeholder="[{ ... }]"></textarea>
+        </div>
+        <p class="error-text" id="import-error" hidden></p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-import-json">閉じる</button>
+          <button type="button" class="btn btn-primary" id="btn-exec-import">インポート実行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：画像拡大ライトボックス -->
+  <div class="lightbox-backdrop" id="modal-lightbox" hidden>
+    <button class="lightbox-close" id="btn-close-lightbox" aria-label="閉じる">✕</button>
+    <img id="lightbox-img" alt="拡大画像" />
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/questions-part1.js"></script>
+  <script src="data/questions-part2.js"></script>
+  <script src="data/truefalse.js"></script>
+  <script src="data/reference.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/photo-importer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

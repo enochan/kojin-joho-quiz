@@ -1,0 +1,18 @@
+{
+  "name": "個人情報保護士 1週間合格アプリ",
+  "short_name": "保護士合格",
+  "description": "個人情報保護士認定試験の過去問準拠クイズ・○×速習・7日間合格プラン",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#24478f",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
